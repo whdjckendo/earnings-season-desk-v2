@@ -928,6 +928,7 @@ svg.ic.s24{width:24px;height:24px}
 .page-h{display:flex;align-items:flex-end;gap:16px;margin-bottom:20px}
 .page-h h1{margin:0}
 .page-h{flex-wrap:wrap}
+#hdrActs:empty{display:none}
 .kpi{display:flex;flex-direction:column;gap:2px}
 .kpi .v{font-size:var(--fontSizeHero800);line-height:var(--lineHeightHero800);font-weight:var(--fontWeightSemibold)}
 .divider{height:1px;background:var(--colorNeutralStroke2);margin:12px 0}
@@ -1397,6 +1398,7 @@ h1.subtitle2,h2.subtitle2,h2{margin:0;font-size:var(--fontSizeBase400);line-heig
       <div class="col" id="greetBlock"><span class="title2" id="greet">Good morning, Samay.</span><span class="caption1 muted num"><span data-clock>Tuesday, 28 April 2026</span> · <span class="mkt" id="countdown" role="timer" aria-live="off"><span id="cdLabel">Market opens in</span> <span class="num" id="cdTime">01:32:45</span></span></span></div>
       <div class="spacer"></div>
       <label class="search" style="position:relative"><svg class="ic s16"><use href="#i-search"/></svg><input id="searchIn" placeholder="Search" aria-label="Search companies" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchPop"><div class="search-pop hidden" id="searchPop" role="listbox"></div></label>
+      <div class="row" id="hdrActs" style="gap:8px"></div>
       <button class="btn" id="aiBtn"><svg class="ic" style="color:var(--aiTeal)"><use href="#i-brain"/></svg>monAI</button>
       <button class="btn subtle icon" aria-label="Notifications, 4 new" id="bellBtn" style="position:relative"><svg class="ic"><use href="#i-alert"/></svg><span class="bdot" id="bellDot">4</span></button>
     </header>
@@ -2019,8 +2021,7 @@ function vLead(){
   const flagged=out.filter(c=>c.flag==='surprise'||c.flag==='miss');const unprio=flagged.filter(c=>!c.prio);
   const stage=[['Awaiting report',COS.length-out.length,'var(--colorNeutralBackground6)'],['AI flagged',out.length-ver-rev,'var(--colorBrandBackground2)'],['In review',rev,'var(--colorBrandStroke1)'],['Verified',ver,'var(--colorStatusSuccessBackground3)']];
   return `
-  <div class="page-h"><div class="col"><h1 class="title3">Desk overview</h1></div><span class="spacer"></span>
-   <button class="btn" id="bulkBtn" aria-haspopup="menu">${ic('people_swap','s16')}Reallocate</button><button class="btn" id="sumBtn" aria-haspopup="dialog">${ic('document_text','s16')}Summary</button></div>${summaryDialog()}
+  <h1 class="sr-only">Desk overview</h1><div data-hdr hidden><button class="btn" id="bulkBtn" aria-haspopup="menu">${ic('people_swap','s16')}Reallocate</button><button class="btn" id="sumBtn" aria-haspopup="dialog">${ic('document_text','s16')}Summary</button></div>${summaryDialog()}
   ${unprio.length?`<div class="mbar warn" style="margin-bottom:16px">${ic('f-warning20')}<span style="flex:1"><b>Needs a priority</b>&nbsp; ${unprio.length} flagged compan${unprio.length>1?'ies have':'y has'} no priority yet: <b>${unprio.map(c=>c.n).join(', ')}</b>. Analysts can't see them in their priority queue.</span><button class="btn sm" data-prio="${unprio[0].t}">Set priority</button></div>`:''}
   <div class="grid" style="grid-template-columns:repeat(4,1fr)">
    ${[['Companies covered',COS.length,'2 analysts on desk today'],['Reports released',out.length,`${COS.length-out.length} due by 08:30`],['Surprises & misses',flagged.length,`${flagged.filter(c=>c.prio).length} prioritised`],['Verified',ver,`${rev} in review`]].map(([l,v,s])=>`<div class="card kpi"><span class="muted2">${l}</span><span class="v num">${v}</span><span class="caption1 muted">${s}</span></div>`).join('')}
@@ -2046,6 +2047,7 @@ function render(){
   if($('#calcOut'))$('#calcOut').innerHTML=calcOut();
   a11yPost();
   moveTitle();
+  {const src=$('#view [data-hdr]'),dst=$('#hdrActs');dst.innerHTML='';if(src){[...src.children].forEach(c=>dst.appendChild(c));src.remove()}}
   const hs='#'+VIEW2HASH[S.view];if(location.hash!==hs){try{location.hash=hs}catch(_){}}
 }
 function moveTitle(){const g=$('#greet'),t=$('#view h1[data-top]');
@@ -2296,7 +2298,7 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();refocusSel=selFor(tabs[n]);tabs[n].click();if(refocusSel){const el=document.querySelector(refocusSel);el&&el.focus();refocusSel=null}return}
   if(e.key==='Escape'&&document.body.classList.contains('nav-open')){closeNav(true);return}
   if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-open]')){e.target.click();return}
-  if(e.key==='Enter'&&e.target.matches('.card-logo')){e.target.click();return}if(e.key==='Escape')$('#notifPop').classList.add('hidden');if(e.key==='Escape'&&(S.vOpen||S.sumOpen)){S.vOpen=false;S.sumOpen=false;render();return}if(e.key==='Escape'){closeMenu(true);$('#drawer').classList.remove('open');$('#scrim').classList.remove('on')}});
+  if(e.key==='Enter'&&e.target.matches('.card-logo')){e.target.click();return}if(e.key==='Escape')$('#notifPop').classList.add('hidden');if(e.key==='Escape'&&(S.vOpen||S.sumOpen)){const wasSum=S.sumOpen;S.vOpen=false;S.sumOpen=false;render();(wasSum?$('#sumBtn'):$('#verdictBtn'))?.focus();return}if(e.key==='Escape'){closeMenu(true);$('#drawer').classList.remove('open');$('#scrim').classList.remove('on')}});
 
 const NOTIFS=[
  ['video','Contoso Pharma call starts at 08:00','Reminder 15 min ahead. monAI will transcribe and flag guidance changes.','Join','07:45'],
