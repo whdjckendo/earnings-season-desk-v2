@@ -814,7 +814,7 @@ svg.ic.s24{width:24px;height:24px}
 .muted2{color:var(--colorNeutralForeground2)}
 
 /* ===== App shell ===== */
-.app{display:grid;grid-template-columns:var(--navWidth) 1fr;height:100vh;overflow:hidden;min-width:1180px}
+.app{display:grid;grid-template-columns:var(--navWidth) minmax(0,1fr);height:100vh;overflow:hidden}
 .nav{background:var(--colorNeutralBackground4);display:flex;flex-direction:column;padding:12px 8px;gap:4px;border-right:1px solid var(--colorNeutralStroke2);overflow:auto}
 .brand{display:flex;align-items:center;gap:8px;padding:0 4px 12px;white-space:nowrap}
 .brand .col{min-width:0}
@@ -927,6 +927,7 @@ svg.ic.s24{width:24px;height:24px}
 .grid{display:grid;gap:16px}
 .page-h{display:flex;align-items:flex-end;gap:16px;margin-bottom:20px}
 .page-h h1{margin:0}
+.page-h{flex-wrap:wrap}
 .kpi{display:flex;flex-direction:column;gap:2px}
 .kpi .v{font-size:var(--fontSizeHero800);line-height:var(--lineHeightHero800);font-weight:var(--fontWeightSemibold)}
 .divider{height:1px;background:var(--colorNeutralStroke2);margin:12px 0}
@@ -1586,7 +1587,7 @@ function vHome(){
   </div>`;
 }
 
-function metricTabs(){return `<div class="tablist" role="tablist">${METRICS.map(m=>`<button class="tab" role="tab" aria-selected="${S.metric===m.k}" data-metric="${m.k}">${m.l}</button>`).join('')}</div>`}
+function metricTabs(){return `<div class="tablist" role="tablist" aria-label="Metric">${METRICS.map(m=>`<button class="tab" role="tab" aria-selected="${S.metric===m.k}" data-metric="${m.k}">${m.l}</button>`).join('')}</div>`}
 
 const PRANK={surprise:0,important:1};
 const prioSort=l=>l.map((c,i)=>[c,i]).sort((a,b)=>((PRANK[a[0].prio]??2)-(PRANK[b[0].prio]??2))||a[1]-b[1]).map(x=>x[0]);
@@ -1643,11 +1644,11 @@ function vDash(){
   return `
   <div class="page-h"><div class="col"><h1 class="title3" data-top>${lead?'All coverage':'My coverage'}</h1></div>
    <div class="tablist" role="tablist" aria-label="Reporting period">${['2026','Q1','Q2','Q3','Q4'].map(p=>`<button class="tab" role="tab" aria-selected="${S.period===p}" data-period="${p}">${p}</button>`).join('')}<button class="tab" role="tab" aria-selected="${S.period==='compare'}" data-period="compare">${ic('branch_compare','s16')}Compare</button></div>
+   ${['Q2','Q3','Q4'].includes(S.period)?'':metricTabs()}
    <span class="spacer"></span>
    <button class="btn" data-na>${ic('arrow_sync','s16')}Re-run monAI extraction</button></div>
   ${S.period==='compare'?vCompare(list,lead):['Q2','Q3','Q4'].includes(S.period)?`<div class="card" style="padding:48px 24px;text-align:center"><div style="color:var(--colorNeutralForeground3);display:flex;justify-content:center;margin-bottom:8px">${ic('calendar_ltr','s24')}</div><div class="subtitle2">${S.period} 2026 season hasn't started</div><div class="muted2" style="margin-top:4px">Reports for ${S.period} arrive from ${{Q2:'July',Q3:'October',Q4:'January 2027'}[S.period]}. Your allocation will appear here once Rashmi assigns companies.</div><button class="btn" style="margin-top:16px" data-period="Q1">Back to Q1</button></div>`:`
   <div class="card" style="padding:0 0 4px">
-    <div class="tabstrip">${metricTabs()}</div>
     ${isCards()?cardGrid(list,'cov',lead):`<div style="padding:0 4px;overflow-x:auto">${covTable(list,lead)}</div>`}
   </div>
   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px;align-items:start">
@@ -1673,7 +1674,6 @@ function vCompare(list,lead){
     const mn=Math.min(...pts),mx=Math.max(...pts),W=80,H=24;const xy=pts.map((v,i)=>[3+i*((W-6)/(pts.length-1)),H-3-((v-mn)/((mx-mn)||1))*(H-6)]);
     const up=pts[pts.length-1]>=pts[0];return `<svg width="${W}" height="${H}" aria-label="Trend"><polyline fill="none" stroke="${up?'var(--colorStatusSuccessForeground1)':'var(--colorStatusDangerForeground1)'}" stroke-width="1.5" points="${xy.map(p=>p.join(',')).join(' ')}"/>${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="${up?'var(--colorStatusSuccessForeground1)':'var(--colorStatusDangerForeground1)'}"/>`).join('')}</svg>`};
   return `<div class="card" style="padding:0 0 4px">
-   <div class="tabstrip row" style="gap:16px">${metricTabs()}</div>
    <div class="row" style="padding:12px 16px;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--colorNeutralStroke2)">
     <span class="caption1s muted2" style="margin-right:4px">Quarters</span>
     ${QS.map(q=>`<span class="qchip" draggable="true" data-q="${q.k}" role="button" tabindex="0" aria-disabled="${S.cmp.includes(q.k)}" title="Drag into the table, or click to add">${ic('grid_dots','s16 grip')}${q.l}</span>`).join('')}
