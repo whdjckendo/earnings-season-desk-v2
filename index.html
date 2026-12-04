@@ -1993,7 +1993,7 @@ function coCard(c,mode,lead){const i=COS.indexOf(c),m=METRICS.find(x=>x.k===S.me
   return `<article class="cocard ${c.prio?'priority':''} ${c.prio==='important'?'imp':''} ${S.co===c.t&&!lead&&mode==='cov'?'cc-sel':''}" data-open="${c.t}" aria-labelledby="cc-${c.t}">
    <div class="cc-band"><span class="cc-logo" style="background:${CC_HUE[i%CC_HUE.length]}" aria-hidden="true">${ini}</span>
     <div class="col" style="min-width:0;flex:1"><button class="rowlink cc-name" id="cc-${c.t}" data-open="${c.t}">${c.n}</button><span class="cc-tk">${c.t} · out ${c.rel}${c.from?` · from ${PEOPLE[c.from].n}`:''}</span></div>
-    ${c.prio?prioBadge(c.prio):''}</div>
+    </div>
    ${line?`<div class="cc-line caption1">${line}</div>`:''}
    <div class="cc-grid">
     <div class="cc-f"><span class="cc-l">Verdict</span>${c.flag==='pending'?'<span class="cc-muted">—</span>':verdictTxt(c.verdict)}</div>
