@@ -936,9 +936,10 @@ svg.ic.s24{width:24px;height:24px}
 .dg tbody tr.priority.sel{background:#0F2E9E;box-shadow:inset 4px 0 0 #fff}
 .dg tbody tr.priority:hover{background:#1a49db}
 .dg tbody tr.priority td{border-bottom-color:rgba(255,255,255,.25)}
-.dg tbody tr.priority .tk,.dg tbody tr.priority .muted,.dg tbody tr.priority .muted2{color:rgba(255,255,255,.82)}
+.dg tbody tr.priority .tk,.dg tbody tr.priority .muted,.dg tbody tr.priority .muted2{color:rgba(255,255,255,.9)}
 .dg tbody tr.priority .delta-pos,.dg tbody tr.priority .delta-neg{color:#fff}
 .dg tbody tr.priority .st,.dg tbody tr.priority .st svg{color:#fff}
+.dg tbody tr.priority .b-pending{background:#fff;color:#242424;border-color:#fff}
 .co{display:flex;flex-direction:column;line-height:var(--lineHeightBase200)}
 .co .tk{font-size:var(--fontSizeBase200);color:var(--colorNeutralForeground3)}
 .delta-pos{color:var(--colorStatusSuccessForeground1)}
@@ -1492,7 +1493,10 @@ function vHome(){
 
 function metricTabs(){return `<div class="tablist" role="tablist">${METRICS.map(m=>`<button class="tab" role="tab" aria-selected="${S.metric===m.k}" data-metric="${m.k}">${m.l}</button>`).join('')}</div>`}
 
+const PRANK={surprise:0,important:1};
+const prioSort=l=>l.map((c,i)=>[c,i]).sort((a,b)=>((PRANK[a[0].prio]??2)-(PRANK[b[0].prio]??2))||a[1]-b[1]).map(x=>x[0]);
 function covTable(list,lead){
+  list=prioSort(list);
   const m=METRICS.find(x=>x.k===S.metric);
   if(S.metric==='overall'){
    const cell=(c,k)=>{const mm=METRICS.find(x=>x.k===k),v=c.m[k];if(!v||v[2]==null)return '<td class="r muted">—</td>';const d=pct(v[2],v[0]);
@@ -1506,7 +1510,7 @@ function covTable(list,lead){
   }
   if(S.metric==='call'){
     return `<table class="dg"><thead><tr>${lead?'<th>Analyst</th>':''}<th>Company</th><th>Report out</th><th>Call</th><th>Status</th><th>AI tone read</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
-    ${list.map(c=>{const done=c.call<'07:57',now=c.call==='08:00';return `<tr data-open="${c.t}">${lead?`<td>${av(c.owner)}</td>`:''}<td><div class="co"><button class="rowlink body1s" data-open="${c.t}">${c.n}</button><span class="tk">${c.t}</span></div></td><td class="num">${c.rel}</td><td class="num">${c.call}</td>
+    ${list.map(c=>{const done=c.call<'07:57',now=c.call==='08:00';return `<tr class="${c.prio?'priority':''} ${c.prio==='important'?'imp':''}" data-open="${c.t}">${lead?`<td>${av(c.owner)}</td>`:''}<td><div class="co"><button class="rowlink body1s" data-open="${c.t}">${c.n}</button><span class="tk">${c.t}</span></div></td><td class="num">${c.rel}</td><td class="num">${c.call}</td>
      <td>${done?`<span class="st ok">${ic('f-checkmark_circle')}Attended</span>`:now?`<span class="st ai">${ic('f-circle_half')}In progress</span>`:`<span class="st no">${ic('clock')}Scheduled</span>`}</td>
      <td class="muted2">${done?(c.flag==='miss'?'Cautious · guidance cut':'Confident'):'—'}</td><td class="r">${now?`<button class="btn primary sm">Join</button>`:''}</td></tr>`}).join('')}</tbody></table>`;
   }
@@ -1876,7 +1880,7 @@ function summaryDialog(){if(!S.sumOpen)return '';
   </div>`}
 function allocTable(){
   return `<table class="dg"><thead><tr><th>Company</th><th><span class="row" style="gap:4px" title="monAI’s call: the reported figure vs the house estimate">monAI flag<span class="muted" style="display:flex" aria-hidden="true">${ic('info','s16')}</span></span></th><th>Lead priority</th><th>Allocate to</th><th>Verdict</th><th>Updated</th></tr></thead><tbody>
-  ${COS.map(c=>`<tr class="${c.prio?'priority':''} ${c.prio==='important'?'imp':''}" data-open="${c.t}">
+  ${prioSort(COS).map(c=>`<tr class="${c.prio?'priority':''} ${c.prio==='important'?'imp':''}" data-open="${c.t}">
    <td><div class="co"><button class="rowlink body1s" data-open="${c.t}">${c.n}</button><span class="tk">${c.t} · out ${c.rel}${c.from?` · from ${PEOPLE[c.from].n}`:''}</span></div></td>
    <td>${flagBadge(c.flag)}</td>
    <td>${c.flag!=='pending'?`<button class="dd" data-prio="${c.t}">${c.prio?prioBadge(c.prio):'Set priority'}${ic('chevron_down','s16')}</button>`:'<span class="muted">—</span>'}</td>
