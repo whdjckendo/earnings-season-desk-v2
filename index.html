@@ -968,6 +968,7 @@ svg.ic.s24{width:24px;height:24px}
 .dd:has(.badge){height:32px;padding:0 8px 0 6px;gap:8px;background:transparent;border-color:transparent;color:inherit}
 .dd:has(.badge):hover{background:rgba(255,255,255,.16);border-color:transparent}
 .dd .badge{flex:none}
+.dg td:has(>.dd){padding-right:20px}
 
 /* Toast */
 .toast-host{position:fixed;right:24px;bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:60}
@@ -1222,7 +1223,10 @@ h1.subtitle2,h2.subtitle2,h2{margin:0;font-size:var(--fontSizeBase400);line-heig
 .cc-name{font-size:var(--fontSizeBase400);line-height:var(--lineHeightBase400);font-weight:var(--fontWeightSemibold);text-align:left}
 .cc-tk{font-size:var(--fontSizeBase200);color:var(--colorNeutralForeground3)}
 .cc-line{display:flex;justify-content:space-between;gap:8px;padding:8px 16px;border-bottom:1px solid var(--colorNeutralStroke3)}
-.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;padding:16px}
+.cc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 20px;padding:16px}
+.cc-f .dd{max-width:100%;min-width:0}
+.cc-f .dd>span:not(.avatar):not(.sr-only):not(.badge){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cc-f .dd svg{flex:none}
 .cc-f{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .cc-l{font-size:var(--fontSizeBase300);color:var(--colorNeutralForeground1)}
 .cc-muted{color:var(--colorNeutralForeground3)}
