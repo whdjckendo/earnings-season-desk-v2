@@ -1610,8 +1610,9 @@ function vDash(){
   crumb(['Tue 28 Apr 2026',lead?'All coverage':'My coverage']);
   const m=METRICS.find(x=>x.k===S.metric);
   return `
-  <div class="page-h"><div class="col"><h1 class="title3">${lead?'All coverage':'My coverage'}</h1></div><span class="spacer"></span>
+  <div class="page-h"><div class="col"><h1 class="title3" data-top>${lead?'All coverage':'My coverage'}</h1></div>
    <div class="tablist" role="tablist" aria-label="Reporting period">${['2026','Q1','Q2','Q3','Q4'].map(p=>`<button class="tab" role="tab" aria-selected="${S.period===p}" data-period="${p}">${p}</button>`).join('')}<button class="tab" role="tab" aria-selected="${S.period==='compare'}" data-period="compare">${ic('branch_compare','s16')}Compare</button></div>
+   <span class="spacer"></span>
    <button class="btn" data-na>${ic('arrow_sync','s16')}Re-run monAI extraction</button></div>
   ${S.period==='compare'?vCompare(list,lead):['Q2','Q3','Q4'].includes(S.period)?`<div class="card" style="padding:48px 24px;text-align:center"><div style="color:var(--colorNeutralForeground3);display:flex;justify-content:center;margin-bottom:8px">${ic('calendar_ltr','s24')}</div><div class="subtitle2">${S.period} 2026 season hasn't started</div><div class="muted2" style="margin-top:4px">Reports for ${S.period} arrive from ${{Q2:'July',Q3:'October',Q4:'January 2027'}[S.period]}. Your allocation will appear here once Rashmi assigns companies.</div><button class="btn" style="margin-top:16px" data-period="Q1">Back to Q1</button></div>`:`
   <div class="card" style="padding:0 0 4px">
@@ -1731,7 +1732,7 @@ function vNotes(){
   const me=S.role==='analyst'?'samay':'rashmi';
   const list=[...S.notes].sort((a,b)=>b.t.localeCompare(a.t)).filter(n=>S.noteFilter==='all'||(S.noteFilter==='mine'?n.by===me:n.tag==='08:30 review'));
   const cos=(S.role==='analyst'?mine():COS).filter(c=>c.flag!=='pending');
-  return `<div class="page-h"><div class="col"><h1 class="title3">Notes</h1><span class="muted2">Shared with the desk · flagged notes go to the 08:30 review</span></div><span class="spacer"></span>
+  return `<div class="page-h"><div class="col"><h1 class="title3" data-top>Notes</h1><span class="muted2">Shared with the desk · flagged notes go to the 08:30 review</span></div><span class="spacer"></span>
    <div class="tablist" role="tablist">${[['all','All'],['mine','Mine'],['review','08:30 review']].map(([k,l])=>`<button class="tab" role="tab" aria-selected="${S.noteFilter===k}" data-nfilter="${k}">${l}</button>`).join('')}</div></div>
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 360px;align-items:start">
    <div class="col" style="gap:12px">
@@ -1791,7 +1792,7 @@ const TOOLS=[['bloomberg','Bloomberg Terminal','Consensus, guidance and live pri
   ['teams','Microsoft Teams','Calls and chat with the team','chat'],['outlook','Outlook calendar','Earnings calls and the 08:30 review','calendar_ltr'],['monai','monAI','Summaries, source checks and conflict flags','brain']];
 function vSettings(){
   crumb();const T=S.setTab||'general';
-  return `<div class="page-h"><div class="col"><h1 class="title3">Settings</h1></div></div>
+  return `<div class="page-h"><div class="col"><h1 class="title3" data-top>Settings</h1></div></div>
   <div class="tablist" role="tablist" aria-label="Settings sections" style="margin-bottom:16px">${SET_TABS.map(([k,l,i])=>`<button class="tab" role="tab" id="st-${k}" data-settab="${k}" aria-selected="${T===k}" aria-controls="setPanel">${ic(i,'s16')}${l}</button>`).join('')}</div>
   <section id="setPanel" role="tabpanel" aria-labelledby="st-${T}" class="col set-panel">${({general:setGeneral,notifications:setNotif,tools:setTools,account:setAccount,a11y:setA11y})[T]()}</section>`;
 }
@@ -1910,7 +1911,7 @@ function vCal(){
   const sel=S.calSel;const agenda=[
    ['06:00','rel','Reports land · 5 of 6 out'],['07:30','call','Fabrikam Motors earnings call'],['08:00','call','Contoso Pharma earnings call'],['08:15','rel','Wide World Importers report'],['08:30','meet','Desk review with Rashmi · whiteboard'],['09:30','meet','Market opens']];
   return `
-  <div class="page-h"><div class="col"><h1 class="title3">April 2026</h1><span class="muted2">Earnings releases, calls and desk meetings for your coverage</span></div><span class="spacer"></span>
+  <div class="page-h"><div class="col"><h1 class="title3" data-top>Calendar</h1><h2 class="subtitle1" style="margin:0">April 2026</h2><span class="muted2">Earnings releases, calls and desk meetings for your coverage</span></div><span class="spacer"></span>
    <div class="tablist small" role="tablist">${['Q1','Q2','Q3','Q4'].map(q=>`<button class="tab" role="tab" aria-selected="${q==='Q1'}">${q} season</button>`).join('')}</div>
    <button class="btn icon" aria-label="Previous month">${ic('chevron_left')}</button><button class="btn">Today</button><button class="btn icon" aria-label="Next month">${ic('chevron_right')}</button></div>
   <div class="grid" style="grid-template-columns:1fr 300px;align-items:start">
@@ -1989,8 +1990,13 @@ function render(){
   tickClock();
   if($('#calcOut'))$('#calcOut').innerHTML=calcOut();
   a11yPost();
+  moveTitle();
   const hs='#'+VIEW2HASH[S.view];if(location.hash!==hs){try{location.hash=hs}catch(_){}}
 }
+function moveTitle(){const g=$('#greet'),t=$('#view h1[data-top]');
+  if(t){g.textContent=t.textContent;g.classList.remove('hidden');g.setAttribute('role','heading');g.setAttribute('aria-level','1');
+    const col=t.parentElement;t.remove();if(!col.textContent.trim())col.remove();const ph=$('#view .page-h');if(ph&&!ph.children.length)ph.remove()}
+  else{g.removeAttribute('role');g.removeAttribute('aria-level')}}
 function a11yPost(){
   // roving tabindex + panel wiring for every tablist
   document.querySelectorAll('#view [role=tablist]').forEach((tl,ti)=>{const tabs=[...tl.querySelectorAll('[role=tab]')];
@@ -2023,7 +2029,7 @@ function vMeet(){crumb();const now=(9*3600+30*60-S.secs)/60,L=meetList();
     <span class="mt-people">${m.who.map(k=>av(k,'sm',false)).join('')}<span class="sr-only">With ${m.who.map(k=>PEOPLE[k].n).join(', ')}</span></span>
     ${s==='done'?`<button class="btn" data-mrec="${m.title}">${ic('record','s16')}Recording<span class="sr-only">, ${m.title}</span></button>`:`<button class="btn ${s==='live'||m===nxt?'primary':''}" data-mjoin="${m.title}">${ic('video','s16')}Join<span class="sr-only"> ${m.title}</span></button>`}</div>`};
   const live=L.filter(m=>st(m)==='live'),up=L.filter(m=>st(m)==='up'),done=L.filter(m=>st(m)==='done');
-  return `<div class="page-h"><div class="col"><h1 class="title3">Meet</h1><span class="body1 muted2">Today’s earnings calls and desk meetings. Meetings open in ${app}.</span></div><span class="spacer"></span>
+  return `<div class="page-h"><div class="col"><h1 class="title3" data-top>Meet</h1><span class="body1 muted2">Today’s earnings calls and desk meetings. Meetings open in ${app}.</span></div><span class="spacer"></span>
    <button class="btn primary" id="meetNow">${ic('video','s16')}Start a meeting now</button></div>
   <div class="meet-grid">
    <section class="card" aria-labelledby="mtH"><div class="card-h"><h2 class="subtitle2" id="mtH">Today · Tue 28 April</h2><span class="spacer"></span><span class="caption1 muted">${L.length} meetings</span></div>
@@ -2058,7 +2064,7 @@ function vSheets(){
   const pc=v=>v==null?'<span class="muted">—</span>':`<span class="${v>=0?'delta-pos':'delta-neg'}">${(v>=0?'+':'')+v.toFixed(1)}%</span>`;
   const n=rows.length+2;
   const cell=(c,i,r,col,lbl)=>{const v=c.m[k]?c.m[k][i]:null;return `<td class="sh-in"><input class="num" inputmode="decimal" data-sh="${c.t}:${i}" data-ref="${col}${r}" value="${v==null?'':v.toFixed(m.d)}" placeholder="—" aria-label="${lbl}, ${c.n}"></td>`};
-  return `<div class="page-h"><div class="col"><h1 class="title3">Sheets</h1><span class="body1 muted2">${m.sub} for ${S.role==='analyst'?'your companies':'the whole desk'}, as a working sheet. Edit the blue-bordered cells; the % columns recalculate.</span></div><span class="spacer"></span>
+  return `<div class="page-h"><div class="col"><h1 class="title3" data-top>Sheets</h1><span class="body1 muted2">${m.sub} for ${S.role==='analyst'?'your companies':'the whole desk'}, as a working sheet. Edit the blue-bordered cells; the % columns recalculate.</span></div><span class="spacer"></span>
    <button class="btn" id="shReset">${ic('arrow_reset','s16')}Reset</button><button class="btn primary" id="shCsv">${ic('arrow_download','s16')}Download CSV</button></div>
   <div class="card" style="padding:0">
    <div class="sh-top"><div class="tablist" role="tablist" aria-label="Metric">${SH_METRICS.map(x=>`<button class="tab" role="tab" id="sh-${x.k}" data-shm="${x.k}" aria-selected="${k===x.k}" aria-controls="shGrid">${x.l}</button>`).join('')}</div></div>
@@ -2110,7 +2116,7 @@ function calcOut(){const {house,cons,rep,one,band}=calcVals();const und=rep==nul
 function vCalc(){crumb();const c=COS.find(x=>x.t===S.calcCo)||COS[0],v=c.m.eps;
   const inp=(id,l,val,hint)=>`<label class="calc-f"><span class="body1s">${l}</span><span class="calc-box"><span class="muted" aria-hidden="true">${id==='cBand'?'±':'$'}</span><input id="${id}" class="num" inputmode="decimal" value="${val==null?'':val}"${hint?` aria-describedby="${id}h"`:''}>${id==='cBand'?'<span class="muted" aria-hidden="true">%</span>':''}</span>${hint?`<span class="caption1 muted" id="${id}h">${hint}</span>`:''}</label>`;
   const keys=['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','⌫','='];
-  return `<div class="page-h"><div class="col"><h1 class="title3">Calculator</h1><span class="body1 muted2">Check a print before you call it: strip one-time items and compare against the house estimate.</span></div></div>
+  return `<div class="page-h"><div class="col"><h1 class="title3" data-top>Calculator</h1><span class="body1 muted2">Check a print before you call it: strip one-time items and compare against the house estimate.</span></div></div>
   <div class="calc-grid">
    <section class="card" aria-labelledby="ecH"><div class="card-h"><h2 class="subtitle2" id="ecH">Earnings surprise</h2><span class="spacer"></span>
      <label class="row caption1" style="gap:8px"><span class="muted2">Load figures from</span><select class="sel" id="calcCo">${prioSort(S.role==='analyst'?mine():COS).map(x=>`<option value="${x.t}"${x.t===c.t?' selected':''}>${x.n} (${x.t})</option>`).join('')}</select></label></div>
