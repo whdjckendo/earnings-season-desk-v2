@@ -1575,7 +1575,8 @@ function vHome(){
       </div></div>
   </div>
 
-  <div class="grid" style="grid-template-columns:1fr;margin-top:16px">
+  ${isCards()?`<div class="card" style="padding:0;margin-top:16px"><div class="card-h" style="padding:16px 16px 0;margin:0"><h2 class="subtitle2">Your companies</h2><span class="badge b-brand">${prio.length} ${prio.length===1?'priority':'priorities'} from Rashmi</span><span class="spacer"></span><button class="btn subtle sm" data-nav="dash">Open coverage ${ic('chevron_right','s16')}</button></div>${cardGrid(m,'cov',false)}</div>`:''}
+  <div class="grid ${isCards()?'hidden':''}" style="grid-template-columns:1fr;margin-top:16px">
     <div class="card card-logo" data-nav="dash">
       <div class="card-h"><h2 class="subtitle2">Priorities from Rashmi</h2><span class="badge b-onlogo">${prio.length}</span><span class="spacer"></span><button class="btn subtle sm" data-nav="dash">Open coverage ${ic('chevron_right','s16')}</button></div>
       <table class="dg"><thead><tr><th>Company</th><th>Priority</th><th><span class="row" style="gap:4px" title="monAI’s call: the reported figure vs the house estimate">monAI flag<span class="muted" style="display:flex" aria-hidden="true">${ic('info','s16')}</span></span></th><th class="r">House est.</th><th class="r">Actual</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
@@ -1990,7 +1991,7 @@ function coCard(c,mode,lead){const i=COS.indexOf(c),m=METRICS.find(x=>x.k===S.me
   if(mode==='cov'){const k=['call','overall'].includes(S.metric)?'eps':S.metric,mm=METRICS.find(x=>x.k===k),v=c.m[k]||[];const d=v[2]==null?null:pct(v[2],v[0]);
     line=S.metric==='call'?`<span>Call ${c.call}</span>`:v[2]==null?`<span>${mm.l}</span><span class="cc-muted">Not reported yet</span>`:`<span>${mm.l} <b class="num">${fmt(v[2],mm)}</b> actual</span>${d==null?'':`<span class="num ${d>=0?'delta-pos':'delta-neg'}">${(d>=0?'+':'')+d.toFixed(1)}% vs house</span>`}`}
   const canPrio=lead&&c.flag!=='pending';
-  return `<article class="cocard ${c.prio?'priority':''} ${c.prio==='important'?'imp':''} ${S.co===c.t&&!lead&&mode==='cov'?'cc-sel':''}" data-open="${c.t}" aria-labelledby="cc-${c.t}">
+  return `<article class="cocard ${c.prio?'priority':''} ${c.prio==='important'?'imp':''} ${S.co===c.t&&!lead&&mode==='cov'&&S.view==='dash'?'cc-sel':''}" data-open="${c.t}" aria-labelledby="cc-${c.t}">
    <div class="cc-band"><span class="cc-logo" style="background:${CC_HUE[i%CC_HUE.length]}" aria-hidden="true">${ini}</span>
     <div class="col" style="min-width:0;flex:1"><button class="rowlink cc-name" id="cc-${c.t}" data-open="${c.t}">${c.n}</button><span class="cc-tk">${c.t} · out ${c.rel}${c.from?` · from ${PEOPLE[c.from].n}`:''}</span></div>
     </div>
