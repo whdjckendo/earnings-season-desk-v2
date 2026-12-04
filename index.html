@@ -1213,6 +1213,30 @@ h1.subtitle2,h2.subtitle2,h2{margin:0;font-size:var(--fontSizeBase400);line-heig
 [data-theme=dark] .nav-item[aria-current="page"]{background:var(--colorNeutralBackground1Selected)}
 [data-theme=dark] .main,[data-theme=dark] body{background:var(--colorNeutralBackground4)}
 @media (prefers-reduced-motion:reduce){.live-dot::before{animation:none}}
+.cc-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;padding:16px}
+.cocard{display:flex;flex-direction:column;background:var(--colorNeutralBackground1);border:1px solid var(--colorNeutralStroke2);border-radius:var(--borderRadiusXLarge);overflow:hidden;cursor:pointer;box-shadow:var(--shadow2);transition:box-shadow var(--durationFaster) var(--curveEasyEase)}
+.cocard:hover{box-shadow:var(--shadow8)}
+.cocard.cc-sel{outline:2px solid var(--colorCompoundBrandStroke);outline-offset:1px}
+.cc-band{display:flex;align-items:center;gap:12px;padding:20px 16px;background:var(--colorNeutralBackground3);min-height:96px}
+.cc-logo{width:48px;height:48px;border-radius:var(--borderRadiusLarge);display:grid;place-items:center;color:#fff;font-weight:var(--fontWeightBold);font-size:var(--fontSizeBase500);flex:none}
+.cc-name{font-size:var(--fontSizeBase400);line-height:var(--lineHeightBase400);font-weight:var(--fontWeightSemibold);text-align:left}
+.cc-tk{font-size:var(--fontSizeBase200);color:var(--colorNeutralForeground3)}
+.cc-line{display:flex;justify-content:space-between;gap:8px;padding:8px 16px;border-bottom:1px solid var(--colorNeutralStroke3)}
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;padding:16px}
+.cc-f{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.cc-l{font-size:var(--fontSizeBase300);color:var(--colorNeutralForeground1)}
+.cc-muted{color:var(--colorNeutralForeground3)}
+.cc-foot{margin-top:auto;padding:0 16px 12px;text-align:right;font-style:italic;color:var(--colorNeutralForeground3)}
+.cocard.priority{background:var(--brandLogo);border-color:var(--brandLogo);color:#fff}
+.cocard.priority:hover{box-shadow:var(--shadow16)}
+.cocard.priority .cc-band{background:#163FC0}
+.cocard.priority .cc-tk,.cocard.priority .cc-foot,.cocard.priority .cc-muted,.cocard.priority .cc-l{color:rgba(255,255,255,.9)}
+.cocard.priority .cc-line{border-bottom-color:rgba(255,255,255,.25)}
+.cocard.priority .rowlink{color:#fff}
+.cocard.priority .delta-pos,.cocard.priority .delta-neg,.cocard.priority .st,.cocard.priority .st svg{color:#fff}
+.cocard.priority .b-pending{background:#fff;color:#242424;border-color:#fff}
+.cocard.priority .cc-logo{box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+@media (max-width:560px){.cc-wrap{padding:12px;grid-template-columns:1fr}}
 .set-panel{gap:16px;max-width:1040px}
 .set-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--colorNeutralStroke3)}
 .card-h+.set-row,.card-h+p+.set-row{border-top:0}
@@ -1354,7 +1378,7 @@ h1.subtitle2,h2.subtitle2,h2{margin:0;font-size:var(--fontSizeBase400);line-heig
         <span class="col" style="flex:1;min-width:0"><span class="sr-only">Viewing as </span><span class="body1s" id="meName">Samay</span><span class="caption1 muted"><span id="meRole">Analyst</span><span class="sr-only">. Switch view</span></span></span>
         <svg class="ic s16 muted" aria-hidden="true"><use href="#i-chevron_up_down"/></svg>
       </button>
-      <button class="btn subtle icon" id="themeBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Theme: Light" title="Theme"><svg class="ic"><use href="#i-weather_sunny"/></svg></button><button class="btn subtle icon" id="settingsBtn" aria-label="Settings" data-nav="settings"><svg class="ic"><use href="#i-settings"/></svg></button>
+      <button class="btn subtle icon" id="layoutBtn" aria-pressed="false" aria-label="Card view" title="Switch to card view"><svg class="ic"><use href="#i-grid_dots"/></svg></button><button class="btn subtle icon" id="themeBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Theme: Light" title="Theme"><svg class="ic"><use href="#i-weather_sunny"/></svg></button><button class="btn subtle icon" id="settingsBtn" aria-label="Settings" data-nav="settings"><svg class="ic"><use href="#i-settings"/></svg></button>
     </div>
   </nav>
 
@@ -1617,7 +1641,7 @@ function vDash(){
   ${S.period==='compare'?vCompare(list,lead):['Q2','Q3','Q4'].includes(S.period)?`<div class="card" style="padding:48px 24px;text-align:center"><div style="color:var(--colorNeutralForeground3);display:flex;justify-content:center;margin-bottom:8px">${ic('calendar_ltr','s24')}</div><div class="subtitle2">${S.period} 2026 season hasn't started</div><div class="muted2" style="margin-top:4px">Reports for ${S.period} arrive from ${{Q2:'July',Q3:'October',Q4:'January 2027'}[S.period]}. Your allocation will appear here once Rashmi assigns companies.</div><button class="btn" style="margin-top:16px" data-period="Q1">Back to Q1</button></div>`:`
   <div class="card" style="padding:0 0 4px">
     <div class="tabstrip">${metricTabs()}</div>
-    <div style="padding:0 4px;overflow-x:auto">${covTable(list,lead)}</div>
+    ${isCards()?cardGrid(list,'cov',lead):`<div style="padding:0 4px;overflow-x:auto">${covTable(list,lead)}</div>`}
   </div>
   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px;align-items:start">
    <div class="grid" style="grid-template-columns:1fr 1fr;grid-column:1/-1">
@@ -1766,7 +1790,7 @@ const A11Y=[
  ['Avatar initials were read letter by letter','1.1.1 Non-text content','A','Low','Avatars have names, e.g. “Rashmi, available”.'],
  ['Two table columns had empty headings','1.3.1 Info and relationships','A','Low','Hidden labels added: “Actions”, “Empty slot”.'],
 ];
-const PREF_DEFAULT={theme:'light',reduceMotion:false,scenario:true,callApp:'Teams',remindMins:'15',
+const PREF_DEFAULT={layout:'table',theme:'light',reduceMotion:false,scenario:true,callApp:'Teams',remindMins:'15',
   notif:{calls:true,verdict:true,verified:true,alloc:true,digest:false},
   tools:{bloomberg:true,factset:true,lseg:false,teams:true,outlook:true,monai:true}};
 function loadPrefs(){let p=null;try{p=JSON.parse(localStorage.getItem('esd-prefs')||'null')}catch(_){}
@@ -1779,6 +1803,7 @@ function applyPrefs(){const P=S.prefs,r=document.documentElement;
   r.classList.toggle('reduce-motion',!!P.reduceMotion);
   document.body.classList.toggle('no-scn',!P.scenario);
   const ai=$('#aiBtn');if(ai)ai.classList.toggle('hidden',!P.tools.monai);
+  const lb=$('#layoutBtn');if(lb){const cards=P.layout==='cards';lb.setAttribute('aria-pressed',cards);lb.title=cards?'Switch to table view':'Switch to card view';lb.querySelector('use').setAttribute('href',cards?'#i-table':'#i-grid_dots')}
   const tb=$('#themeBtn');if(tb){const [ico,l]=THEMES[P.theme];tb.querySelector('use').setAttribute('href','#i-'+ico);tb.setAttribute('aria-label','Theme: '+l);tb.title='Theme: '+l}}
 const THEMES={light:['weather_sunny','Light'],dark:['weather_moon','Dark'],system:['desktop','Automatic']};
 if(darkMQ&&darkMQ.addEventListener)darkMQ.addEventListener('change',()=>{if(S.prefs.theme==='system')applyPrefs()});
@@ -1883,6 +1908,7 @@ document.addEventListener('click',e=>{
     if(k.startsWith('tools.')){const t=k.slice(6),s=document.querySelector(`[data-tstat="${t}"]`);if(s)s.textContent=v?'Connected':'Off';$('#toolCount').textContent=`${Object.values(S.prefs.tools).filter(Boolean).length} of ${TOOLS.length} on`;
       toast(v?`${TOOLS.find(x=>x[0]===t)[1]} connected`:`${TOOLS.find(x=>x[0]===t)[1]} turned off`,v?'Data will sync in the background':'The desk will stop pulling data from it','info')}
     return}
+  if(e.target.closest('#layoutBtn')){e.stopImmediatePropagation();const v=S.prefs.layout==='cards'?'table':'cards';setPref('layout',v);render();$('#layoutBtn').focus();toast(v==='cards'?'Card view':'Table view',v==='cards'?'Priority companies turn blue and sit at the top':'Switch back any time from the bottom of the menu','ok');return}
   const tbtn=e.target.closest('#themeBtn');if(tbtn){e.stopImmediatePropagation();if(menuEl&&menuSel==='#themeBtn'){closeMenu();tbtn.setAttribute('aria-expanded','false');return}const m=openMenu(tbtn,Object.entries(THEMES).map(([k,[ico,l]])=>({k,ico,l:`${l}${k==='system'?'<span class="caption1 muted" style="margin-left:8px">follows your device</span>':''}${S.prefs.theme===k?'<span style="margin-left:auto;padding-left:16px;display:flex">'+ic('checkmark','s16')+'</span>':''}`})));
     [...m.querySelectorAll('[data-mi]')].forEach(b=>b.setAttribute('aria-checked',b.dataset.mi===S.prefs.theme)||b.setAttribute('role','menuitemradio'));
     m.onclick=ev=>{const b=ev.target.closest('[data-mi]');if(!b)return;const k=b.dataset.mi;closeMenu(true);setPref('theme',k);if(S.view==='settings')render();toast(`${THEMES[k][1]} theme on`,k==='system'?'Follows your device’s light or dark setting':'','ok')};return}
@@ -1948,7 +1974,29 @@ function summaryDialog(){if(!S.sumOpen)return '';
    <div style="max-height:260px;overflow:auto;border:1px solid var(--colorNeutralStroke2);border-radius:var(--borderRadiusMedium)"><table class="dg"><thead><tr><th>Company</th><th><span class="row" style="gap:4px" title="monAI’s call: the reported figure vs the house estimate">monAI flag<span class="muted" style="display:flex" aria-hidden="true">${ic('info','s16')}</span></span></th><th class="r">EPS</th><th class="r">vs house</th><th>Verdict</th></tr></thead><tbody>${out.map(line).join('')}</tbody></table></div>
    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn" id="sumCopy">${ic('document_text','s16')}Copy summary</button><button class="btn primary" id="sumShare">${ic('send','s16')}Share with desk</button></div>
   </div>`}
+const CC_HUE=['#0F6CBD','#8764B8','#0E7A0D','#C239B3','#CA5010','#038387','#4F6BED','#986F0B','#D13438','#005B70','#5C2E91','#498205'];
+function coCard(c,mode,lead){const i=COS.indexOf(c),m=METRICS.find(x=>x.k===S.metric)||METRICS[1];
+  const ini=c.n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  let line='';
+  if(mode==='cov'){const k=['call','overall'].includes(S.metric)?'eps':S.metric,mm=METRICS.find(x=>x.k===k),v=c.m[k]||[];const d=v[2]==null?null:pct(v[2],v[0]);
+    line=S.metric==='call'?`<span>Call ${c.call}</span>`:v[2]==null?`<span>${mm.l}</span><span class="cc-muted">Not reported yet</span>`:`<span>${mm.l} <b class="num">${fmt(v[2],mm)}</b> actual</span>${d==null?'':`<span class="num ${d>=0?'delta-pos':'delta-neg'}">${(d>=0?'+':'')+d.toFixed(1)}% vs house</span>`}`}
+  const canPrio=lead&&c.flag!=='pending';
+  return `<article class="cocard ${c.prio?'priority':''} ${c.prio==='important'?'imp':''} ${S.co===c.t&&!lead&&mode==='cov'?'cc-sel':''}" data-open="${c.t}" aria-labelledby="cc-${c.t}">
+   <div class="cc-band"><span class="cc-logo" style="background:${CC_HUE[i%CC_HUE.length]}" aria-hidden="true">${ini}</span>
+    <div class="col" style="min-width:0;flex:1"><button class="rowlink cc-name" id="cc-${c.t}" data-open="${c.t}">${c.n}</button><span class="cc-tk">${c.t} · out ${c.rel}${c.from?` · from ${PEOPLE[c.from].n}`:''}</span></div>
+    ${c.prio?prioBadge(c.prio):''}</div>
+   ${line?`<div class="cc-line caption1">${line}</div>`:''}
+   <div class="cc-grid">
+    <div class="cc-f"><span class="cc-l">Verdict</span>${c.flag==='pending'?'<span class="cc-muted">—</span>':verdictTxt(c.verdict)}</div>
+    <div class="cc-f"><span class="cc-l">monAI flag</span><span>${flagBadge(c.flag)}</span></div>
+    <div class="cc-f"><span class="cc-l">${lead?'Allocate to':'Covered by'}</span>${lead?`<button class="dd alloc" data-alloc="${c.t}" aria-haspopup="menu">${av(c.owner,'sm',false)}<span>${PEOPLE[c.owner].n}</span><span class="sr-only">, change who covers ${c.n}</span>${ic('chevron_down','s16')}</button>`:`<span class="row" style="gap:6px">${av(c.owner,'sm',false)}${c.owner==='samay'?'You':PEOPLE[c.owner].n}</span>`}</div>
+    <div class="cc-f"><span class="cc-l">Lead priority</span>${canPrio?`<button class="dd" data-prio="${c.t}">${c.prio?prioBadge(c.prio):'Set priority'}<span class="sr-only"> for ${c.n}</span>${ic('chevron_down','s16')}</button>`:c.prio?`<span>${prioBadge(c.prio)}</span>`:'<span class="cc-muted">—</span>'}</div>
+   </div>
+   <div class="cc-foot caption1">${c.upd&&c.upd!=='—'?'Last updated '+c.upd.split(' · ').pop():'Not updated yet'}</div></article>`}
+const cardGrid=(list,mode,lead)=>`<div class="cc-wrap">${prioSort(list).map(c=>coCard(c,mode,lead)).join('')}</div>`;
+const isCards=()=>S.prefs&&S.prefs.layout==='cards';
 function allocTable(){
+  if(isCards())return cardGrid(COS,'alloc',true);
   return `<table class="dg"><thead><tr><th>Company</th><th><span class="row" style="gap:4px" title="monAI’s call: the reported figure vs the house estimate">monAI flag<span class="muted" style="display:flex" aria-hidden="true">${ic('info','s16')}</span></span></th><th>Lead priority</th><th>Allocate to</th><th>Verdict</th><th>Updated</th></tr></thead><tbody>
   ${prioSort(COS).map(c=>`<tr class="${c.prio?'priority':''} ${c.prio==='important'?'imp':''}" data-open="${c.t}">
    <td><div class="co"><button class="rowlink body1s" data-open="${c.t}">${c.n}</button><span class="tk">${c.t} · out ${c.rel}${c.from?` · from ${PEOPLE[c.from].n}`:''}</span></div></td>
@@ -1970,7 +2018,7 @@ function vLead(){
   <div class="grid" style="grid-template-columns:repeat(4,1fr)">
    ${[['Companies covered',COS.length,'2 analysts on desk today'],['Reports released',out.length,`${COS.length-out.length} due by 08:30`],['Surprises & misses',flagged.length,`${flagged.filter(c=>c.prio).length} prioritised`],['Verified',ver,`${rev} in review`]].map(([l,v,s])=>`<div class="card kpi"><span class="muted2">${l}</span><span class="v num">${v}</span><span class="caption1 muted">${s}</span></div>`).join('')}
   </div>
-  <div class="card" style="padding:0 0 4px;margin-top:16px"><div class="card-h" style="padding:12px 16px 0;margin:0"><h2 class="subtitle2">Allocation and priorities</h2><span class="spacer"></span><span class="caption1 muted">Changes reach analysts instantly</span></div><div style="padding:0 4px;overflow-x:auto">${allocTable()}</div></div>
+  <div class="card" style="padding:0 0 4px;margin-top:16px"><div class="card-h" style="padding:12px 16px 0;margin:0"><h2 class="subtitle2">Allocation and priorities</h2><span class="spacer"></span><span class="caption1 muted">Changes reach analysts instantly</span></div>${isCards()?allocTable():`<div style="padding:0 4px;overflow-x:auto">${allocTable()}</div>`}</div>
   <div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:16px;align-items:start">
     <div class="card"><div class="card-h"><h2 class="subtitle2">Allocation</h2></div>
      ${['samay','tanishk','kavya'].map(k=>{const n=COS.filter(c=>c.owner===k).length;return `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--colorNeutralStroke2)">${av(k,'')}<div class="col" style="flex:1"><span class="body1s">${PEOPLE[k].n}</span><span class="caption1 muted">${k==='kavya'?'Out of office · 6 moved to Tanishk':k==='tanishk'?n+' companies · covering Kavya':n+' companies'}</span></div>${k==='kavya'?`<span class="st no caption1">${ic('i-archive')}Moved</span>`:`<span class="num body1s">${n}</span>`}</div>`}).join('')}
